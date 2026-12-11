@@ -22,6 +22,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from prometheus_client import (
     CONTENT_TYPE_LATEST,
+    CollectorRegistry,
     Counter,
     Gauge,
     Histogram,
@@ -52,10 +53,11 @@ from resqfraud.serve.security import (
     verify_websocket_key,
 )
 
-SCORE_LATENCY = Histogram("resqfraud_score_latency_ms", "Sync classical scoring latency (ms)")
-SCORE_TOTAL = Counter("resqfraud_score_requests_total", "Total score requests", ["in_band", "audit_state"])
-QUEUE_DEPTH = Gauge("resqfraud_band_queue_depth", "Async band queue depth")
-AUDIT_STATE_GAUGE = Gauge("resqfraud_audit_state_code", "Audit state (2=PASS, 1=PARTIAL, 0=FAIL)")
+METRICS_REGISTRY = CollectorRegistry()
+SCORE_LATENCY = Histogram("resqfraud_score_latency_ms", "Sync classical scoring latency (ms)", registry=METRICS_REGISTRY)
+SCORE_TOTAL = Counter("resqfraud_score_requests_total", "Total score requests", ["in_band", "audit_state"], registry=METRICS_REGISTRY)
+QUEUE_DEPTH = Gauge("resqfraud_band_queue_depth", "Async band queue depth", registry=METRICS_REGISTRY)
+AUDIT_STATE_GAUGE = Gauge("resqfraud_audit_state_code", "Audit state (2=PASS, 1=PARTIAL, 0=FAIL)", registry=METRICS_REGISTRY)
 
 
 class ServiceRuntime:
@@ -334,7 +336,7 @@ def create_app(artifacts_dir: str | Path = "artifacts") -> FastAPI:
 
     @application.get("/metrics")
     async def metrics() -> Response:
-        return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
+        return Response(content=generate_latest(METRICS_REGISTRY), media_type=CONTENT_TYPE_LATEST)
 
     @application.get("/v1/security/status")
     async def security_status() -> dict[str, Any]:
