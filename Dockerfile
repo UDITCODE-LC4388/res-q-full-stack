@@ -13,7 +13,7 @@ COPY src ./src
 COPY app ./app
 COPY configs ./configs
 
-RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -e . && chown -R resq:resq /app
+RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -e ".[train]" && chown -R resq:resq /app
 
 USER resq
 

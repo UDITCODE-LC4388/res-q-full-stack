@@ -1,0 +1,11 @@
+frontend/
+hardware_app/
+firmware/
+tests/
+app/
+scripts/
+Dockerfile
+docker-compose.yml
+Makefile
+README.md
+environment.lock
