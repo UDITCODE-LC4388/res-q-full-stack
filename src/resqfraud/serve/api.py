@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -10,8 +11,10 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import JSONResponse
 from prometheus_client import (
     CONTENT_TYPE_LATEST,
     Counter,
@@ -32,6 +35,16 @@ from resqfraud.serve.schemas import (
     ScoreRequest,
     ScoreResponse,
     ShapAttribution,
+)
+from resqfraud.serve.security import (
+    ALLOWED_CONSOLE_CONTROLS,
+    ALLOWED_DATASETS,
+    SecurityHeadersAndLimitsMiddleware,
+    get_allowed_hosts,
+    get_allowed_origins,
+    get_configured_api_key,
+    verify_api_key,
+    verify_websocket_key,
 )
 
 SCORE_LATENCY = Histogram("resqfraud_score_latency_ms", "Sync classical scoring latency (ms)")
@@ -128,21 +141,34 @@ def create_app(artifacts_dir: str | Path = "artifacts") -> FastAPI:
         yield
         await runtime.queue.stop()
 
+    is_prod = os.getenv("RESQ_PRODUCTION", "").lower() in ("1", "true", "yes")
     application = FastAPI(
         title="ResQ-Fraud Scoring & Advantage Audit API",
         version="0.1.0",
         lifespan=lifespan,
+        docs_url=None if is_prod else "/docs",
+        redoc_url=None if is_prod else "/redoc",
+        openapi_url=None if is_prod else "/openapi.json",
     )
+    application.add_middleware(SecurityHeadersAndLimitsMiddleware)
+    application.add_middleware(TrustedHostMiddleware, allowed_hosts=get_allowed_hosts())
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_origins=get_allowed_origins(),
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization", "X-API-Key"],
     )
     application.state.runtime = runtime
 
-    @application.post("/v1/score", response_model=ScoreResponse)
+    @application.exception_handler(Exception)
+    async def unhandled_exception_handler(_request: Request, _exc: Exception) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content={"detail": "Internal server error"},
+        )
+
+    @application.post("/v1/score", response_model=ScoreResponse, dependencies=[Depends(verify_api_key)])
     async def score_transaction(req: ScoreRequest) -> ScoreResponse:
         t0 = time.perf_counter()
         p_c, shap_feats = runtime.classical_score(req.features)
@@ -168,7 +194,7 @@ def create_app(artifacts_dir: str | Path = "artifacts") -> FastAPI:
             top_shap_features=shap_feats,
         )
 
-    @application.post("/v1/band/jobs", response_model=BandJobCreateResponse)
+    @application.post("/v1/band/jobs", response_model=BandJobCreateResponse, dependencies=[Depends(verify_api_key)])
     async def submit_band_job(req: BandJobRequest) -> BandJobCreateResponse:
         rec = runtime.queue.enqueue(req.transaction_id, req.features, runtime.audit_state)
         QUEUE_DEPTH.set(runtime.queue.depth())
@@ -200,16 +226,18 @@ def create_app(artifacts_dir: str | Path = "artifacts") -> FastAPI:
     async def get_latest_audit() -> dict[str, Any]:
         return runtime.audit_payload
 
-    @application.post("/v1/audit/state")
+    @application.post("/v1/audit/state", dependencies=[Depends(verify_api_key)])
     async def update_audit_state(req: AuditStateUpdateRequest) -> dict[str, Any]:
         runtime.set_audit_state(req.state)
         runtime.console.audit_verdict = req.state
         await runtime.broadcast_console(runtime.console.current_verdict_msg())
         return {"audit_state": runtime.audit_state}
 
-    @application.post("/v1/console/input")
+    @application.post("/v1/console/input", dependencies=[Depends(verify_api_key)])
     async def console_input(payload: dict[str, Any]) -> dict[str, Any]:
-        ctrl = payload.get("control", "STEP")
+        ctrl = str(payload.get("control", "STEP")).upper()
+        if ctrl not in ALLOWED_CONSOLE_CONTROLS:
+            raise HTTPException(status_code=400, detail="Unsupported console control")
         val = payload.get("value")
         runtime.console.audit_verdict = runtime.audit_state
         resp = runtime.console.handle_input(ctrl, val)
@@ -227,6 +255,13 @@ def create_app(artifacts_dir: str | Path = "artifacts") -> FastAPI:
 
     @application.websocket("/ws/console")
     async def ws_console(websocket: WebSocket) -> None:
+        if not verify_websocket_key(dict(websocket.headers), dict(websocket.query_params)):
+            await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+            return
+        max_clients = int(os.getenv("RESQ_MAX_WS_CLIENTS", "50"))
+        if len(runtime.ws_clients) >= max_clients:
+            await websocket.close(code=status.WS_1013_TRY_AGAIN_LATER)
+            return
         await websocket.accept()
         runtime.ws_clients.add(websocket)
         runtime.console.audit_verdict = runtime.audit_state
@@ -280,8 +315,23 @@ def create_app(artifacts_dir: str | Path = "artifacts") -> FastAPI:
     async def metrics() -> Response:
         return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
+    @application.get("/v1/security/status")
+    async def security_status() -> dict[str, Any]:
+        return {
+            "cors_allowlist": get_allowed_origins(),
+            "trusted_hosts": get_allowed_hosts(),
+            "api_key_required": get_configured_api_key() is not None,
+            "rate_limiting": True,
+            "security_headers": True,
+            "path_traversal_guard": True,
+            "quantum_bounds_guard": True,
+            "max_ws_clients": int(os.getenv("RESQ_MAX_WS_CLIENTS", "50")),
+        }
+
     @application.get("/v1/dashboard/summary")
     async def dashboard_summary(dataset: str = "ieee_cis") -> dict[str, Any]:
+        if dataset not in ALLOWED_DATASETS:
+            raise HTTPException(status_code=400, detail="Invalid dataset identifier")
         audit_p = runtime.artifacts_dir / f"audit_{dataset}.json"
         if not audit_p.exists():
             audit_p = runtime.artifacts_dir / "audit.json"
@@ -324,15 +374,28 @@ def create_app(artifacts_dir: str | Path = "artifacts") -> FastAPI:
             "arms": arms_summary,
         }
 
-    @application.post("/v1/quantum/simulate")
+    @application.post("/v1/quantum/simulate", dependencies=[Depends(verify_api_key)])
     async def simulate_quantum_sandbox(payload: dict[str, Any]) -> dict[str, Any]:
-        """Run live NumpyStatevectorSimulator on 8D latents and return <X,Y,Z> expectations."""
+        """Run live NumpyStatevectorSimulator on bounded latents and return <X,Y,Z> expectations."""
         from resqfraud.quantum.sim_numpy import NumpyStatevectorSimulator
 
         t0 = time.perf_counter()
-        z = np.asarray(payload.get("z", [1.2, 0.5, 2.1, 0.8, 1.5, 2.4, 0.3, 1.9]), dtype=np.float64)
-        shots = payload.get("shots", 4096)
-        layers = int(payload.get("layers", 2))
+        raw_z = payload.get("z", [1.2, 0.5, 2.1, 0.8, 1.5, 2.4, 0.3, 1.9])
+        try:
+            z = np.asarray(raw_z, dtype=np.float64)
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail="Invalid latent vector") from exc
+        if z.ndim != 1 or not (1 <= len(z) <= 12) or not bool(np.all(np.isfinite(z))):
+            raise HTTPException(status_code=400, detail="Latent vector must have 1 to 12 finite values")
+        try:
+            shots = int(payload.get("shots", 4096))
+            layers = int(payload.get("layers", 2))
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail="Invalid shots or layers parameter") from exc
+        if not (1 <= shots <= 16384):
+            raise HTTPException(status_code=400, detail="Shots must be between 1 and 16384")
+        if not (1 <= layers <= 6):
+            raise HTTPException(status_code=400, detail="Layers must be between 1 and 6")
         edges_p = runtime.artifacts_dir / "edges.json"
         edges_raw = json.loads(edges_p.read_text()).get("edges", []) if edges_p.exists() else []
         edges = [(int(u), int(v)) for u, v in edges_raw if u < len(z) and v < len(z)]
@@ -352,6 +415,8 @@ def create_app(artifacts_dir: str | Path = "artifacts") -> FastAPI:
 
     @application.get("/v1/dashboard/replay")
     async def dashboard_replay(limit: int = 40, band_only: bool = True) -> dict[str, Any]:
+        if not (1 <= limit <= 500):
+            raise HTTPException(status_code=400, detail="Limit must be between 1 and 500")
         rep_p = runtime.artifacts_dir / "test_replay.parquet"
         if not rep_p.exists():
             return {"rows": [], "total": 0, "band_count": 0, "band_frauds": 0}

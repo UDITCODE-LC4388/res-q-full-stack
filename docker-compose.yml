@@ -4,21 +4,45 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./artifacts:/app/artifacts
-      - ./reports:/app/reports
-      - ./configs:/app/configs
-    command: ["uvicorn", "resqfraud.serve.api:app", "--host", "0.0.0.0", "--port", "8000"]
+      - ./artifacts:/app/artifacts:ro
+      - ./reports:/app/reports:ro
+      - ./configs:/app/configs:ro
+    environment:
+      - RESQ_PRODUCTION=true
+      - RESQ_ALLOWED_ORIGINS=${RESQ_ALLOWED_ORIGINS:-http://127.0.0.1:5173,http://127.0.0.1:5174}
+      - RESQ_ALLOWED_HOSTS=${RESQ_ALLOWED_HOSTS:-127.0.0.1,localhost,api}
+      - RESQ_API_KEY=${RESQ_API_KEY:-}
+      - RESQ_RATE_LIMIT_PER_MIN=300
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    mem_limit: 2g
+    command: ["uvicorn", "resqfraud.serve.api:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--no-server-header"]
 
   dashboard:
     build: .
     ports:
       - "8501:8501"
     volumes:
-      - ./artifacts:/app/artifacts
-      - ./reports:/app/reports
-      - ./configs:/app/configs
+      - ./artifacts:/app/artifacts:ro
+      - ./reports:/app/reports:ro
+      - ./configs:/app/configs:ro
     environment:
       - API_URL=http://api:8000
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    mem_limit: 1g
     command: ["streamlit", "run", "app/dashboard.py", "--server.port=8501", "--server.address=0.0.0.0"]
     depends_on:
       - api
