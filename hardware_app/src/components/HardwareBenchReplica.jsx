@@ -153,7 +153,7 @@ export default function HardwareBenchReplica({
 
           {/* Board 1: PN532 NFC Reader (Top-Left) */}
           <div className="absolute left-5 top-6 w-[225px] rounded-xl bg-slate-950 border-2 border-cyan-500/50 overflow-hidden shadow-xl z-20">
-            <img src="/hardware/pn532.jpg" alt="PN532 NFC" className="w-full h-28 object-cover" />
+            <img src="./hardware/pn532.jpg" alt="PN532 NFC" className="w-full h-28 object-cover" />
             <div className="px-3 py-2 flex justify-between items-center bg-slate-950/95 text-[10px] font-mono">
               <span className="font-bold text-white">PN532 NFC</span>
               <span className="text-cyan-300">{linkOk ? `ROW ${frame?.row ?? "—"}` : "IDLE"}</span>
@@ -162,7 +162,7 @@ export default function HardwareBenchReplica({
 
           {/* Board 2: ATECC608 + IMU + RTC + GPS (Bottom-Left) */}
           <div className={`absolute left-5 bottom-6 w-[225px] rounded-xl bg-slate-950 border-2 overflow-hidden shadow-xl z-20 ${tamperActive ? "border-amber-400 animate-pulse" : "border-violet-500/50"}`}>
-            <img src="/hardware/sensors.jpg" alt="Sensors" className="w-full h-32 object-cover" />
+            <img src="./hardware/sensors.jpg" alt="Sensors" className="w-full h-32 object-cover" />
             <div className="px-3 py-2 flex justify-between items-center bg-slate-950/95 text-[10px] font-mono">
               <span className="font-bold text-white">ATECC · IMU · GPS</span>
               <span className={tamperActive ? "text-amber-300 font-bold" : "text-emerald-300"}>
@@ -174,7 +174,7 @@ export default function HardwareBenchReplica({
           {/* Board 3: OLED + Verdict LEDs + Rotary Encoder (Top-Center) */}
           <div className="absolute left-[385px] top-4 w-[215px] rounded-xl bg-slate-950 border-2 border-slate-600 overflow-hidden shadow-xl z-20">
             <div className="relative">
-              <img src="/hardware/oled_leds.jpg" alt="OLED & LEDs" className="w-full h-24 object-cover opacity-80" />
+              <img src="./hardware/oled_leds.jpg" alt="OLED & LEDs" className="w-full h-24 object-cover opacity-80" />
               {/* Live OLED + LED Overlay */}
               <div className="absolute inset-x-2 top-2 rounded bg-black/80 px-2 py-1 font-mono text-[9.5px] border border-cyan-500/30 flex justify-between items-center">
                 <span className="text-cyan-300 font-bold">
@@ -194,7 +194,7 @@ export default function HardwareBenchReplica({
 
           {/* Board 4: ESP32-S3 DevKitC (Center) */}
           <div className={`absolute left-[385px] top-[205px] w-[200px] rounded-xl bg-slate-950 border-2 overflow-hidden shadow-2xl z-20 ${linkOk ? "border-emerald-500/60" : "border-rose-500"}`}>
-            <img src="/hardware/esp32.jpg" alt="ESP32-S3" className="w-full h-28 object-cover" />
+            <img src="./hardware/esp32.jpg" alt="ESP32-S3" className="w-full h-28 object-cover" />
             <div className="px-3 py-2 flex justify-between items-center bg-slate-950 text-[10px] font-mono">
               <span className="font-bold text-white">ESP32-S3 MCU</span>
               <span className="text-emerald-300">ARM {arm}</span>
@@ -203,7 +203,7 @@ export default function HardwareBenchReplica({
 
           {/* Board 5: Raspberry Pi 5 / Jetson Orin Nano (Center-Right) */}
           <div className="absolute left-[695px] top-[175px] w-[220px] rounded-xl bg-slate-950 border-2 border-indigo-500/60 overflow-hidden shadow-2xl z-20">
-            <img src="/hardware/pi5.jpg" alt="Raspberry Pi 5" className="w-full h-36 object-cover" />
+            <img src="./hardware/pi5.jpg" alt="Raspberry Pi 5" className="w-full h-36 object-cover" />
             <div className="px-3 py-2 flex justify-between items-center bg-slate-950 text-[10px] font-mono">
               <span className="font-bold text-white">PI 5 / JETSON</span>
               <span className="text-indigo-300">p_c={frame ? frame.pc.toFixed(3) : "—"}</span>

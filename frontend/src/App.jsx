@@ -36,7 +36,7 @@ import QuantumSandbox from "./components/QuantumSandbox.jsx";
 import TopologyGraph from "./components/TopologyGraph.jsx";
 import VirtualConsole from "./components/VirtualConsole.jsx";
 
-const API_BASE = "http://127.0.0.1:8000";
+import { API_BASE } from "./config.js";
 
 const STEPS = [
   { id: "overview", label: "1. Problem & Architecture", icon: Sparkles },

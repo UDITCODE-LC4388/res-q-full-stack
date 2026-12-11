@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Pause, Play, SkipForward, Zap } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const API_BASE = "http://127.0.0.1:8000";
+import { API_BASE } from "../config.js";
 
 export default function LiveStreamMonitor({ rows = [], dataset = "ieee_cis", auditState = "FAIL" }) {
   const [playing, setPlaying] = useState(false);

@@ -240,6 +240,19 @@ def create_app(artifacts_dir: str | Path = "artifacts") -> FastAPI:
         await runtime.broadcast_console(runtime.console.current_verdict_msg())
         return {"audit_state": runtime.audit_state}
 
+    @application.get("/v1/console/state")
+    async def console_state() -> dict[str, Any]:
+        runtime.console.audit_verdict = runtime.audit_state
+        return {
+            "t": "sync",
+            "response": {"t": "budget", "k": runtime.console.k_per_10k, **runtime.console.compute_budget_metrics()},
+            "verdict": runtime.console.current_verdict_msg(),
+            "budget": runtime.console.compute_budget_metrics(),
+            "k": runtime.console.k_per_10k,
+            "arm": runtime.console.arm,
+            "playing": runtime.console.playing,
+        }
+
     @application.post("/v1/console/input", dependencies=[Depends(verify_api_key)])
     async def console_input(payload: dict[str, Any]) -> dict[str, Any]:
         ctrl = str(payload.get("control", "STEP")).upper()

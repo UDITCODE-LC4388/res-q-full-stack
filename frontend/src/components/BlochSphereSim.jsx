@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Pause, Play, RefreshCw, Sliders } from "lucide-react";
 
-const API_BASE = "http://127.0.0.1:8000";
+import { API_BASE } from "../config.js";
 
 function SingleBlochSphere({ label, x = 0, y = 0, z = 1 }) {
   const cx = 75;

@@ -3,7 +3,7 @@ import { Cpu, Minus, Pause, Play, Plus, RotateCw, SkipForward, Unplug, Usb, Wifi
 import HardwareBenchReplica from "./components/HardwareBenchReplica.jsx";
 import SystemWiringMap from "./components/SystemWiringMap.jsx";
 
-const WS_URL = "ws://127.0.0.1:8000/ws/console";
+import { API_BASE, SOFTWARE_APP_URL, WS_URL } from "./config.js";
 
 export default function App() {
   const wsRef = useRef(null);
@@ -67,9 +67,44 @@ export default function App() {
     return () => clearInterval(id);
   }, [playing, cablePulled, connected]);
 
-  const sendInput = (control, value = 1) => {
-    if (!connected || cablePulled) return;
-    wsRef.current?.send(JSON.stringify({ t: "input", control, value }));
+  const sendInput = async (control, value = 1) => {
+    if (cablePulled) return;
+    if (connected && wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ t: "input", control, value }));
+      return;
+    }
+    try {
+      const res = await fetch(`${API_BASE}/v1/console/input`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ control, value }),
+      });
+      if (!res.ok) return;
+      const msg = await res.json();
+      if (msg.verdict) setVerdict(msg.verdict.verdict);
+      if (msg.arm) setArm(msg.arm);
+      if (msg.k) setKBudget(msg.k);
+      if (msg.budget) setBudgetStats(msg.budget);
+      if (typeof msg.playing === "boolean") setPlaying(msg.playing);
+      if (msg.response?.t === "frame") {
+        setFrame(msg.response);
+        setLedPulse((p) => p + 1);
+        setLogs((prev) => [
+          {
+            seq: msg.response.seq,
+            tx: msg.response.tx,
+            pc: msg.response.pc,
+            band: msg.response.band,
+            q: msg.response.q,
+            alert: msg.response.alert,
+            truth: msg.response.truth,
+          },
+          ...prev.slice(0, 14),
+        ]);
+      }
+    } catch {
+      // ignore transient network errors
+    }
   };
 
   const knobDeg = ((kBudget - 5) / 95) * 270 - 135;

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { RefreshCw, Sliders } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const API_BASE = "http://127.0.0.1:8000";
+import { API_BASE } from "../config.js";
 
 export default function QuantumSandbox() {
   const [z, setZ] = useState([1.15, 0.72, 2.34, 1.48, 0.91, 2.12, 0.54, 1.88]);

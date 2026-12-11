@@ -3,8 +3,7 @@ import { ExternalLink, Minus, Pause, Play, Plus, RotateCw, SkipForward, Terminal
 import HardwareBenchReplica from "./HardwareBenchReplica.jsx";
 import SystemWiringMap from "./SystemWiringMap.jsx";
 
-const API_BASE = "http://127.0.0.1:8000";
-const WS_URL = "ws://127.0.0.1:8000/ws/console";
+import { API_BASE, HARDWARE_APP_URL, WS_URL } from "../config.js";
 
 export default function VirtualConsole({ auditState, onExternalAuditState }) {
   const wsRef = useRef(null);
@@ -79,7 +78,7 @@ export default function VirtualConsole({ auditState, onExternalAuditState }) {
               {wsConnected ? "● WS SYNCED" : "● WS OFFLINE"}
             </span>
             <a
-              href="http://127.0.0.1:5174"
+              href={HARDWARE_APP_URL}
               target="_blank"
               rel="noreferrer"
               className="px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5"
