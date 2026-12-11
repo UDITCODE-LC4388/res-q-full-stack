@@ -1,0 +1,33 @@
+# Python / Environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Frontend
+node_modules/
+npm-debug.log*
+
+# Raw & Processed Data (never commit raw datasets)
+data/raw/
+data/processed/
+*.csv
+*.zip
+
+# Run artefacts & caches
+runs/
+artifacts/
+reports/*.html
+reports/*.parquet
+mlruns/
+.DS_Store
+
+# Secrets
+.env
+*.pem
+*.key
+kaggle.json

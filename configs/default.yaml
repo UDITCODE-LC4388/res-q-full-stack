@@ -1,0 +1,71 @@
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+data:
+  primary: ulb
+  secondary: ieee_cis
+  raw_dir: data/raw
+  processed_dir: data/processed
+  split:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+  purge_gap_s: 3600
+  rolling_cv_blocks: 5
+  min_band_frauds_pooled: 100
+  min_band_frauds_per_fold: 10
+
+classical:
+  gbdt_backend: histgb  # lightgbm | xgboost | histgb (auto-fallbacks to histgb if libomp missing)
+  optuna_trials: 10
+  autoencoder:
+    hidden_dims: [64, 32, 16]
+    epochs: 30
+    batch_size: 512
+    lr: 1.0e-3
+  calibration: isotonic
+  recall_at_k_target: 25  # per 10,000
+
+band:
+  B_pct: 2.0
+  sweep_pct: [1.0, 2.0, 5.0, 10.0, 22.0]
+
+encoder:
+  k: 8
+  k_sweep: [4, 8, 10, 12]
+  epochs: 40
+  batch_size: 128
+  supcon_weight: 0.5
+  temperature: 0.1
+
+topology:
+  min_edges_mult: 1.0  # |E| >= 1 * k
+  max_edges_mult: 2.0  # |E| <= 2 * k
+  use_shap_interactions: true
+  use_friedman_h2: true
+
+quantum:
+  k: 8
+  layers: 2
+  edges: residual  # residual | zz | linear
+  shots: 4096
+  shot_sweep: [256, 1024, 4096]
+  noise_sweep: [0.0, 0.001, 0.005, 0.01]
+  readout: [X, Y, Z]
+  backend: numpy  # numpy | aer | ibm
+  projected_gamma: 0.5
+  scale_opt_steps: 60
+
+audit:
+  thresholds_file: configs/audit_thresholds.yaml
+
+eval:
+  arms: [A, B, C, D, E, F]
+  bootstrap_resamples: 1000
+  recall_k_per_10k: [10, 25, 50]
+  cost_ratios: [10, 50, 100]
+
+serve:
+  host: 0.0.0.0
+  port: 8000
+  alpha_file: artifacts/alpha.json
+  queue: asyncio

@@ -1,0 +1,30 @@
+# Advantage Audit A1-A6 Thresholds
+# Initial placeholders; calibrated from validation null distributions and frozen before test fold opens.
+calibrated_from_validation: false
+
+a1_concentration:
+  min_offdiag_var_ratio_vs_rbf: 0.10
+  min_effective_rank_ratio: 0.25
+  min_offdiag_var_floor: 1.0e-5
+
+a2_geometric_difference:
+  lambda_reg: 1.0e-3
+  min_g_cq_vs_null_ratio: 1.15
+  min_g_cq_abs: 1.05
+
+a3_kernel_target_alignment:
+  min_kta_lift_over_classical: 0.01
+  require_exceeds_seed_std: true
+
+a4_surrogate:
+  # High agreement means surrogate reproduces quantum kernel -> PARTIAL state
+  max_spearman_for_pass: 0.92
+  max_prauc_gap_for_pass: 0.02
+
+a5_positive_control:
+  min_g_cq_synthetic_lift: 0.05
+  min_svm_prauc_margin: 0.03
+
+a6_noise_sensitivity:
+  max_kta_drop_at_1024_shots: 0.15
+  max_kta_drop_at_p005_noise: 0.20

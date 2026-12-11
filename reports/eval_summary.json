@@ -1,0 +1,40 @@
+{
+  "bootstrap_F_minus_C_pr_auc": {
+    "mean_diff": 0.0010239848869605772,
+    "ci_low": -0.00048101184683262084,
+    "ci_high": 0.0027182228162170538,
+    "excludes_zero": false
+  },
+  "wilcoxon_holm": {
+    "A": {
+      "statistic": 0.0,
+      "p_raw": 0.001953125,
+      "p_holm": 0.009765625,
+      "significant_05": true
+    },
+    "C": {
+      "statistic": 14.0,
+      "p_raw": 0.193359375,
+      "p_holm": 0.7734375,
+      "significant_05": false
+    },
+    "D": {
+      "statistic": 14.0,
+      "p_raw": 0.193359375,
+      "p_holm": 0.7734375,
+      "significant_05": false
+    },
+    "E": {
+      "statistic": 20.0,
+      "p_raw": 0.4921875,
+      "p_holm": 0.984375,
+      "significant_05": false
+    },
+    "B": {
+      "statistic": 21.0,
+      "p_raw": 0.556640625,
+      "p_holm": 0.984375,
+      "significant_05": false
+    }
+  }
+}

@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.1), transparent 50%), #06080f;
+    min-height: 100vh;
+  }
+  .font-mono {
+    font-family: "JetBrains Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
