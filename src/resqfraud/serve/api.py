@@ -303,6 +303,22 @@ def create_app(artifacts_dir: str | Path = "artifacts") -> FastAPI:
         except WebSocketDisconnect:
             runtime.ws_clients.discard(websocket)
 
+    @application.get("/")
+    async def root() -> dict[str, Any]:
+        return {
+            "service": "ResQ-Fraud Scoring & Advantage Audit API",
+            "status": "ok",
+            "audit_state": runtime.audit_state,
+            "endpoints": [
+                "/v1/health",
+                "/v1/security/status",
+                "/v1/audit/latest",
+                "/v1/dashboard/summary",
+                "/v1/score",
+                "/v1/quantum/simulate",
+            ],
+        }
+
     @application.get("/v1/health")
     async def health() -> dict[str, Any]:
         return {
