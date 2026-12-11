@@ -4,7 +4,7 @@ const isLocal =
 
 export const API_BASE =
   import.meta.env.VITE_API_BASE ||
-  (isLocal ? "http://127.0.0.1:8000" : "https://res-q-full-stack.vercel.app");
+  (isLocal ? "http://127.0.0.1:8000" : "https://res-q-full-stack.onrender.com");
 
 export const WS_URL =
   import.meta.env.VITE_WS_URL ||
