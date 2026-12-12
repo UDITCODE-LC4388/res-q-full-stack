@@ -32,7 +32,9 @@ DEFAULT_ALLOWED_ORIGINS = [
     "http://localhost:5174",
     "https://uditcode-lc4388.github.io",
     "https://res-q-full-stack.vercel.app",
+    "https://res-q-full-stack-u9yy.vercel.app",
     "https://res-q-full-stack.onrender.com",
+    "https://res-q-full-stack-uhb2.onrender.com",
 ]
 
 
