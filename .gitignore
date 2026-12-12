@@ -31,3 +31,5 @@ mlruns/
 *.pem
 *.key
 kaggle.json
+.vercel
+.env*
