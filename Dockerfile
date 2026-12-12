@@ -14,6 +14,8 @@ COPY app ./app
 COPY configs ./configs
 COPY artifacts ./artifacts
 COPY reports ./reports
+COPY artifacts ./artifacts
+COPY reports ./reports
 
 RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -e ".[train]" && chown -R resq:resq /app
 
