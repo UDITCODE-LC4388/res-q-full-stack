@@ -60,11 +60,18 @@ QUEUE_DEPTH = Gauge("resqfraud_band_queue_depth", "Async band queue depth", regi
 AUDIT_STATE_GAUGE = Gauge("resqfraud_audit_state_code", "Audit state (2=PASS, 1=PARTIAL, 0=FAIL)", registry=METRICS_REGISTRY)
 
 
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
 class ServiceRuntime:
     """Holds loaded models, audit state, and async band queue."""
 
     def __init__(self, artifacts_dir: str | Path = "artifacts") -> None:
-        self.artifacts_dir = Path(artifacts_dir)
+        cand = Path(artifacts_dir)
+        if not cand.exists() and (_REPO_ROOT / artifacts_dir).exists():
+            cand = _REPO_ROOT / artifacts_dir
+        self.artifacts_dir = cand
+        self.reports_dir = Path("reports") if Path("reports").exists() else (_REPO_ROOT / "reports")
         self.audit_state: AuditState = "PASS"
         self.alpha: float = 0.5
         self.tau_lo: float = 0.15
@@ -377,8 +384,8 @@ def create_app(artifacts_dir: str | Path = "artifacts") -> FastAPI:
         diag_p = runtime.artifacts_dir / "diagnostics.json"
         sweep_p = runtime.artifacts_dir / "band_sweep.json"
         ibm_p = runtime.artifacts_dir / "ibm_hardware_run.json"
-        eval_p = Path("reports") / f"eval_summary_{dataset}.json"
-        res_p = Path("reports") / f"results_{dataset}.parquet"
+        eval_p = runtime.reports_dir / f"eval_summary_{dataset}.json"
+        res_p = runtime.reports_dir / f"results_{dataset}.parquet"
 
         arms_summary = []
         if res_p.exists():
