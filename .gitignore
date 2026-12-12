@@ -26,6 +26,7 @@ artifacts/*.joblib
 artifacts/*.onnx
 mlruns/
 .DS_Store
+reports/ResQ_Fraud_*
 
 # Secrets
 .env
