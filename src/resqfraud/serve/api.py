@@ -162,6 +162,7 @@ def create_app(artifacts_dir: str | Path = "artifacts") -> FastAPI:
     application.add_middleware(
         CORSMiddleware,
         allow_origins=get_allowed_origins(),
+        allow_origin_regex=r"^https://res-q-full-stack-u9yy.*\.vercel\.app$",
         allow_credentials=False,
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization", "X-API-Key"],
