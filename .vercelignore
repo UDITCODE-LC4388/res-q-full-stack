@@ -8,3 +8,7 @@ docker-compose.yml
 Makefile
 README.md
 environment.lock
+reports/*.png
+reports/*.jpg
+reports/*.pdf
+reports/*.html

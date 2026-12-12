@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ResQ-Fraud Advantage Audit Report</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 2rem auto; max-width: 980px; color: #0f172a; background: #f8fafc; }
+    .banner { padding: 1.25rem 1.5rem; border-radius: 10px; color: white; background: #dc2626; margin-bottom: 1.5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; }
+    .card { background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem 1.25rem; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    h1, h2, h3 { margin-top: 0; }
+    .tag { display: inline-block; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; background: #e0f2fe; color: #0369a1; font-weight: 600; }
+    pre { background: #f1f5f9; padding: 0.75rem; border-radius: 6px; overflow-x: auto; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <h1 style="margin-bottom:0.25rem;">Advantage Audit Verdict: FAIL</h1>
+    <div>FAIL (A1_concentration, A2_geometric_difference, A3_kernel_target_alignment)</div>
+  </div>
+  <p><span class="tag">MEASURED</span> All metrics below are computed from logged runs on real held-out band data (A5 uses synthetic labels on the real Gram matrix as a positive-control instrument check only).</p>
+  <div class="grid">
+    <div class="card"><h3>A1: Concentration</h3><pre>{
+  "passed": false,
+  "quantum": {
+    "offdiag_var": 0.08571867470389537,
+    "effective_rank": 9.770594115199165,
+    "effective_rank_ratio": 0.01628432352533194,
+    "spectrum_flatness": 0.0003066154417327241
+  },
+  "rbf": {
+    "offdiag_var": 0.14722546227070898,
+    "effective_rank": 9.83021670336512,
+    "effective_rank_ratio": 0.016383694505608535,
+    "spectrum_flatness": 5.343139521172439e-07
+  },
+  "var_ratio_vs_rbf": 0.5822272410072737
+}</pre></div>
+    <div class="card"><h3>A2: Geometric Difference</h3><pre>{
+  "passed": false,
+  "g_q_vs_rbf": 47.744880618815905,
+  "g_q_vs_poly": 86.14307142817916,
+  "g_classical_null": 51.68094696016585,
+  "ratio_vs_null": 0.9238391211294222
+}</pre></div>
+    <div class="card"><h3>A3: Kernel-Target Alignment</h3><pre>{
+  "passed": false,
+  "kta_quantum": 0.006376752787955684,
+  "kta_classical": 0.009631009002597658,
+  "lift": -0.003254256214641974,
+  "seed_std": 0.0
+}</pre></div>
+    <div class="card"><h3>A4: Surrogate Exclusivity</h3><pre>{
+  "reproduced_by_surrogate": true,
+  "passed_exclusivity": false,
+  "spearman": 0.9316362503104758,
+  "rmse": 0.14350868187513588,
+  "prauc_quantum": 0.7701719751383851,
+  "prauc_surrogate": 0.762539907978093,
+  "prauc_gap": 0.0076320671602920775
+}</pre></div>
+    <div class="card"><h3>A5: Positive Control</h3><pre>{
+  "passed": true,
+  "prauc_quantum_syn": 0.9208899377060323,
+  "prauc_classical_syn": 0.832621514356483,
+  "margin": 0.08826842334954932
+}</pre></div>
+    <div class="card"><h3>A6: Shot &amp; Noise Sensitivity</h3><pre>{
+  "stable": true,
+  "kta_ideal": 0.06856114718707766,
+  "drop_at_1024_shots": 0.0,
+  "drop_at_p005_noise": 0.006766927315295566,
+  "shot_sweep": [
+    {
+      "shots": 256,
+      "kta": 0.06818160165970664,
+      "offdiag_var": 0.08363263425130713,
+      "effective_rank": 8.593444106832022,
+      "effective_rank_ratio": 0.14322406844720037,
+      "spectrum_flatness": 0.09309921474837891
+    },
+    {
+      "shots": 1024,
+      "kta": 0.06903450190596817,
+      "offdiag_var": 0.08703677639239411,
+      "effective_rank": 7.786009508377771,
+      "effective_rank_ratio": 0.1297668251396295,
+      "spectrum_flatness": 0.04777225357346773
+    },
+    {
+      "shots": 4096,
+      "kta": 0.06829435354738435,
+      "offdiag_var": 0.08828192446941321,
+      "effective_rank": 7.575246153217623,
+      "effective_rank_ratio": 0.12625410255362707,
+      "spectrum_flatness": 0.024477922416378247
+    }
+  ],
+  "noise_sweep": [
+    {
+      "noise_p": 0.0,
+      "kta": 0.06903450190596817,
+      "offdiag_var": 0.08703677639239411,
+      "effective_rank": 7.786009508377771,
+      "effective_rank_ratio": 0.1297668251396295,
+      "spectrum_flatness": 0.04777225357346773
+    },
+    {
+      "noise_p": 0.001,
+      "kta": 0.06769609885743415,
+      "offdiag_var": 0.08604057958423786,
+      "effective_rank": 7.669440644142981,
+      "effective_rank_ratio": 0.12782401073571636,
+      "spectrum_flatness": 0.04766220822184378
+    },
+    {
+      "noise_p": 0.005,
+      "kta": 0.061794219871782095,
+      "offdiag_var": 0.07821536511248657,
+      "effective_rank": 6.906299021354826,
+      "effective_rank_ratio": 0.1151049836892471,
+      "spectrum_flatness": 0.042799812677412584
+    },
+    {
+      "noise_p": 0.01,
+      "kta": 0.054069069724461696,
+      "offdiag_var": 0.06834845092885528,
+      "effective_rank": 6.090200750561246,
+      "effective_rank_ratio": 0.10150334584268744,
+      "spectrum_flatness": 0.04044439184305941
+    }
+  ]
+}</pre></div>
+  </div>
+</body>
+</html>
