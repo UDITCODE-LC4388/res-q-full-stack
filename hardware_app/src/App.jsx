@@ -112,7 +112,7 @@ export default function App() {
   return (
     <div className="min-h-screen p-6 flex flex-col items-center justify-center gap-6">
       {/* Top Status Strip */}
-      <div className="w-full max-w-4xl flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs font-mono">
+      <div className="w-full max-w-7xl flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs font-mono">
         <div className="flex items-center gap-2.5">
           <Cpu className="w-4 h-4 text-emerald-400" />
           <span className="font-bold text-white">RESQ-FRAUD HARDWARE SIMULATOR</span>
@@ -135,7 +135,7 @@ export default function App() {
       </div>
 
       {/* Physical Enclosure */}
-      <div className="w-full max-w-4xl rounded-3xl bg-gradient-to-b from-[#161B26] to-[#0B0F17] border-2 border-slate-700/80 shadow-2xl p-6 sm:p-8 space-y-6">
+      <div className="w-full max-w-7xl rounded-3xl bg-gradient-to-b from-[#161B26] to-[#0B0F17] border-2 border-slate-700/80 shadow-2xl p-6 sm:p-8 space-y-6">
         {/* Enclosure Header + 3 Physical LEDs */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
@@ -285,7 +285,7 @@ export default function App() {
       </div>
 
       {/* Photorealistic Board & Sensor Workbench Replica */}
-      <div className="w-full max-w-4xl">
+      <div className="w-full max-w-7xl">
         <HardwareBenchReplica
           connected={connected}
           cablePulled={cablePulled}
@@ -299,7 +299,7 @@ export default function App() {
       </div>
 
       {/* End-to-End Component Wiring & Pin/Output Map */}
-      <div className="w-full max-w-4xl">
+      <div className="w-full max-w-7xl">
         <SystemWiringMap
           connected={connected}
           cablePulled={cablePulled}
@@ -311,7 +311,7 @@ export default function App() {
       </div>
 
       {/* Live Serial/WebSocket Frame Monitor */}
-      <div className="w-full max-w-4xl rounded-2xl bg-slate-950/90 border border-slate-800 p-4 font-mono text-[11px]">
+      <div className="w-full max-w-7xl rounded-2xl bg-slate-950/90 border border-slate-800 p-4 font-mono text-[11px]">
         <div className="text-slate-400 mb-2">LIVE GATEWAY SYNC STREAM (115200 BAUD / WS)</div>
         <div className="max-h-32 overflow-y-auto space-y-1">
           {logs.map((l, i) => (

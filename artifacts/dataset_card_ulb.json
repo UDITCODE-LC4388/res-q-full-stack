@@ -1,0 +1,19 @@
+{
+  "dataset": "ulb",
+  "provenance": "organic_public_data",
+  "sha256": "aa98c9709378fc0e43b7550687b78c622dd2eac26f5fafb35f8d24d26486ec80",
+  "n_rows": 284807,
+  "n_features": 31,
+  "n_categorical": 0,
+  "n_frauds_total": 492,
+  "fraud_rate": 0.001727485630620034,
+  "split": {
+    "train_rows": 199364,
+    "val_rows": 42721,
+    "test_rows": 27289,
+    "n_train_fraud": 384,
+    "n_val_fraud": 64,
+    "n_test_fraud": 22,
+    "split_hash": "7a625fc8dbfcf2f35d7c55ef273950588e1663f0c6cc2f2532c70e613a24d59a"
+  }
+}

@@ -57,7 +57,9 @@ const ARM_ROLES = {
 };
 
 export default function App() {
-  const [tab, setTab] = useState("overview");
+  const [tab, setTab] = useState(
+    () => new URLSearchParams(window.location.search).get("tab") || "overview"
+  );
   const [dataset, setDataset] = useState("ieee_cis");
   const [summary, setSummary] = useState(null);
   const [replay, setReplay] = useState({ rows: [], total: 0, band_count: 0, band_frauds: 0, total_frauds: 0 });

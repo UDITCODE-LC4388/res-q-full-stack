@@ -20,9 +20,10 @@ data/processed/
 
 # Run artefacts & caches
 runs/
-artifacts/
-reports/*.html
-reports/*.parquet
+artifacts/*.pt
+artifacts/*.pkl
+artifacts/*.joblib
+artifacts/*.onnx
 mlruns/
 .DS_Store
 

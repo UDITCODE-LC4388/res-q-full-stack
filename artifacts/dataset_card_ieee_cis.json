@@ -1,0 +1,19 @@
+{
+  "dataset": "ieee_cis",
+  "provenance": "organic_public_data",
+  "sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+  "n_rows": 590540,
+  "n_features": 431,
+  "n_categorical": 31,
+  "n_frauds_total": 20663,
+  "fraud_rate": 0.03499000914417313,
+  "split": {
+    "train_rows": 413378,
+    "val_rows": 88581,
+    "test_rows": 88133,
+    "n_train_fraud": 14538,
+    "n_val_fraud": 3047,
+    "n_test_fraud": 3069,
+    "split_hash": "4c49690565a81a7044d7b9cba07b5fc8328c5f33c9628e9c34ddf7c58a0239e0"
+  }
+}
