@@ -1,6 +1,10 @@
 # ResQ-Fraud
 
-Residual-wired quantum kernel fraud detection behind an automated **Advantage Audit (A1–A6)**, with production FastAPI scoring, asynchronous band queue, CPU surrogate fallback, and Streamlit executive dashboard.
+**Live Deployments:**
+- **Main Software Cockpit:** [res-q-full-stack-u9yy.vercel.app](https://res-q-full-stack-u9yy.vercel.app/)
+- **Backend Server (with WebSockets):** [res-q-full-stack-uhb2.onrender.com](https://res-q-full-stack-uhb2.onrender.com/)
+
+Residual-wired quantum kernel fraud detection behind an automated **Advantage Audit (`A1`–`A6`)**, with production FastAPI scoring, asynchronous band queue, classical surrogate fallback, and interactive web and hardware consoles.
 
 ## Quickstart
 
